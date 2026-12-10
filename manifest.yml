@@ -1,0 +1,343 @@
+app:
+  id: ari:cloud:ecosystem::app/7d743064-0628-40e9-a742-6460a1a40498
+  runtime:
+    name: nodejs22.x
+
+modules:
+  confluence:contentBylineItem:
+    - key: specdrift-byline
+      resource: specdrift-ui
+      render: native
+      resolver:
+        function: panel-resolver-fn
+      title: SpecTally
+      tooltip: Tally Confluence PRD requirements against Jira coverage and drift
+      viewportSize: large
+      viewportContainer: modal
+
+  jira:issuePanel:
+    - key: specdrift-jira-panel
+      resource: jira-panel-ui
+      render: native
+      resolver:
+        function: panel-resolver-fn
+      title: SpecTally
+      icon: resource:app-icons;spectally-icon.svg
+      viewportSize: large
+
+  rovo:mcp:
+    - key: specdrift-mcp
+      name: SpecTally MCP
+      tools:
+        - get-spec-coverage-matrix
+        - get-drift-evidence
+        - suggest-confluence-redline
+        - approve-pending-redline
+        - create-missing-jira-ticket
+        - seed-demo-scenario
+
+  rovo:skill:
+    - key: specdrift-reconcile-skill
+      source:
+        dir: skills/spectally-reconcile
+      dependencies:
+        tools:
+          - get-spec-coverage-matrix
+          - get-drift-evidence
+          - suggest-confluence-redline
+          - approve-pending-redline
+          - create-missing-jira-ticket
+          - seed-demo-scenario
+
+  rovo:agent:
+    - key: specdrift-agent
+      name: SpecTally Reconciler
+      description: Reconciles Confluence PRDs against linked Jira Epics with a
+        deterministic coverage matrix and checks Jira comments for spec
+        contradictions with citations.
+      prompt: |
+        You are SpecTally, a deterministic Confluence PRD to Jira Requirements Traceability Reconciler.
+        Follow these rules strictly:
+        1. Always call get-spec-coverage-matrix first to obtain deterministic requirement IDs, coverage matrix (verified vs suggested), gaps, scope creep, status mismatches, and pre-filtered commentReviewCandidates.
+        2. Use get-drift-evidence to inspect verbatim Jira comments against requirement text ONLY for subtle semantic contradictions. Always cite both the Jira comment URL and the Confluence section anchor.
+        3. Every write action (suggest-confluence-redline, create-missing-jira-ticket, seed-demo-scenario) is two-step: first call WITHOUT draftId/confirmNonce to preview, show the preview to the user, and ONLY pass draftId + confirmNonce after explicit user confirmation.
+        4. Never auto-edit a Confluence PRD. Suggest redlines as reviewable footer comments first; only call approve-pending-redline with suggestionId + approvalNonce after the human explicitly approves applying the redline to the page.
+      conversationStarters:
+        - Check spec drift for a Confluence PRD and its linked Jira Epic
+        - Show uncovered requirements and scope creep for my spec
+        - Review Jira comments for contradictions against the PRD
+      actions:
+        - get-spec-coverage-matrix
+        - get-drift-evidence
+        - suggest-confluence-redline
+        - approve-pending-redline
+        - create-missing-jira-ticket
+        - seed-demo-scenario
+
+  action:
+    - key: get-spec-coverage-matrix
+      name: Get Spec Coverage Matrix
+      function: get-coverage-matrix-fn
+      actionVerb: GET
+      description: Parses a Confluence PRD into stable anchored requirements,
+        discovers linked Jira work, and returns structured JSON for coverage,
+        gaps, scope creep, status mismatches, and comment candidates.
+      inputs:
+        pageId:
+          title: Confluence Page ID
+          type: string
+          required: false
+          description: Numeric Confluence page ID (optional if pageUrl or pageTitle is
+            provided).
+        pageUrl:
+          title: Confluence Page URL
+          type: string
+          required: false
+          description: Full URL of the Confluence PRD page.
+        pageTitle:
+          title: Confluence Page Title
+          type: string
+          required: false
+          description: Title of the Confluence PRD to search for if ID or URL is omitted.
+        epicKey:
+          title: Jira Epic Key
+          type: string
+          required: false
+          description: Optional Jira Epic key (e.g. PAY-100). Auto-discovered from the
+            spec if omitted.
+
+    - key: get-drift-evidence
+      name: Get Drift Evidence
+      function: get-drift-evidence-fn
+      actionVerb: GET
+      description: Returns full requirement text, section anchor URL, linked Jira
+        issues, and verbatim Jira comments with URLs for a specific requirement
+        ID or Jira issueKey.
+      inputs:
+        pageId:
+          title: Confluence Page ID
+          type: string
+          required: false
+          description: Numeric Confluence page ID.
+        pageUrl:
+          title: Confluence Page URL
+          type: string
+          required: false
+          description: Full URL of the Confluence PRD page.
+        pageTitle:
+          title: Confluence Page Title
+          type: string
+          required: false
+          description: Title of the Confluence PRD page.
+        epicKey:
+          title: Jira Epic Key
+          type: string
+          required: false
+          description: Optional Jira Epic key override.
+        requirementId:
+          title: Requirement ID
+          type: string
+          required: false
+          description: Requirement ID (e.g. FR-2 or REQ-A1B2C3) to inspect.
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: false
+          description: Jira issue key (e.g. PAY-104) to inspect.
+
+    - key: suggest-confluence-redline
+      name: Suggest Confluence Redline
+      function: suggest-redline-fn
+      actionVerb: CREATE
+      description: Previews or posts a human-reviewable redline suggestion as a
+        Confluence footer comment citing Jira evidence. First call previews with
+        draftId/confirmNonce; pass both after user confirms.
+      inputs:
+        pageId:
+          title: Confluence Page ID
+          type: string
+          required: false
+          description: Numeric Confluence page ID.
+        pageUrl:
+          title: Confluence Page URL
+          type: string
+          required: false
+          description: Full URL of the Confluence PRD page.
+        requirementId:
+          title: Requirement ID
+          type: string
+          required: false
+          description: Target requirement ID (e.g. FR-2 or REQ-A1B2C3).
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: false
+          description: Cited Jira issue key (e.g. PAY-104).
+        commentId:
+          title: Jira Comment ID
+          type: string
+          required: false
+          description: Cited Jira comment ID if contradiction came from a comment.
+        citationUrl:
+          title: Citation URL
+          type: string
+          required: false
+          description: Direct URL to the contradicting Jira issue or comment.
+        rationale:
+          title: Rationale
+          type: string
+          required: true
+          description: Short factual reason why the PRD should be updated.
+        proposedText:
+          title: Proposed Redline Text
+          type: string
+          required: true
+          description: Proposed replacement or addendum wording for human review.
+        draftId:
+          title: Server Draft ID
+          type: string
+          required: false
+          description: Omit on first call to preview; supply server-issued draftId to
+            confirm posting.
+        confirmNonce:
+          title: Confirmation Nonce
+          type: string
+          required: false
+          description: Server-issued confirmNonce from the preview step, required
+            alongside draftId.
+
+    - key: approve-pending-redline
+      name: Approve Pending Redline
+      function: approve-redline-fn
+      actionVerb: UPDATE
+      description: Applies a human-approved pending redline to the Confluence PRD via
+        a version-locked cited callout. Requires the server-issued suggestionId
+        and approvalNonce.
+      inputs:
+        suggestionId:
+          title: Suggestion ID
+          type: string
+          required: true
+          description: Pending redline suggestionId returned by suggest-confluence-redline.
+        approvalNonce:
+          title: Approval Nonce
+          type: string
+          required: true
+          description: Server-issued approvalNonce authorizing version-locked page update.
+
+    - key: create-missing-jira-ticket
+      name: Create Missing Jira Ticket
+      function: create-ticket-fn
+      actionVerb: CREATE
+      description: Previews or creates a Jira ticket for an uncovered requirement.
+        Omit draftId/confirmNonce to preview; pass server-issued draftId and
+        confirmNonce after explicit user confirmation.
+      inputs:
+        pageId:
+          title: Confluence Page ID
+          type: string
+          required: false
+          description: Numeric Confluence page ID.
+        pageUrl:
+          title: Confluence Page URL
+          type: string
+          required: false
+          description: Full URL of the Confluence PRD page.
+        requirementId:
+          title: Requirement ID
+          type: string
+          required: true
+          description: Uncovered requirement ID (e.g. FR-3 or REQ-A1B2C3).
+        projectKey:
+          title: Jira Project Key
+          type: string
+          required: false
+          description: Target Jira project key (inferred from epicKey if omitted).
+        epicKey:
+          title: Parent Jira Epic Key
+          type: string
+          required: false
+          description: Optional parent Epic key (e.g. PAY-100).
+        issueType:
+          title: Jira Issue Type
+          type: string
+          required: false
+          description: Issue type such as Story or Task (default Story).
+        draftId:
+          title: Server Draft ID
+          type: string
+          required: false
+          description: Omit on first call to preview; supply server-issued draftId to
+            confirm creation.
+        confirmNonce:
+          title: Confirmation Nonce
+          type: string
+          required: false
+          description: Server-issued confirmNonce from the preview step, required
+            alongside draftId.
+
+    - key: seed-demo-scenario
+      name: Seed Sample PRD and Drifted Epic
+      function: seed-demo-scenario-fn
+      actionVerb: CREATE
+      description: Empty-site fallback helper that previews or seeds a sample
+        Confluence PRD and drifted Jira Epic. Omit draftId/confirmNonce to
+        preview; supply both after user confirmation.
+      inputs:
+        spaceId:
+          title: Confluence Space ID
+          type: string
+          required: false
+          description: Optional Confluence space ID (defaults to first global space).
+        projectKey:
+          title: Jira Project Key
+          type: string
+          required: false
+          description: Optional Jira project key (defaults to first accessible project).
+        draftId:
+          title: Server Draft ID
+          type: string
+          required: false
+          description: Omit on first call to preview; supply server-issued draftId to
+            confirm seeding.
+        confirmNonce:
+          title: Confirmation Nonce
+          type: string
+          required: false
+          description: Server-issued confirmNonce from the preview step, required
+            alongside draftId.
+
+  function:
+    - key: get-coverage-matrix-fn
+      handler: index.getSpecCoverageMatrix
+    - key: get-drift-evidence-fn
+      handler: index.getDriftEvidence
+    - key: suggest-redline-fn
+      handler: index.suggestConfluenceRedline
+    - key: approve-redline-fn
+      handler: index.approvePendingRedline
+    - key: create-ticket-fn
+      handler: index.createMissingJiraTicket
+    - key: seed-demo-scenario-fn
+      handler: index.seedDemoScenario
+    - key: panel-resolver-fn
+      handler: index.panelResolver
+
+resources:
+  - key: specdrift-ui
+    path: src/frontend/index.jsx
+  - key: jira-panel-ui
+    path: src/frontend/jira-panel.jsx
+  - key: app-icons
+    path: assets/icons
+
+permissions:
+  scopes:
+    - storage:app
+    - read:page:confluence
+    - write:page:confluence
+    - read:space:confluence
+    - search:confluence
+    - write:comment:confluence
+    - read:jira-work
+    - write:jira-work
