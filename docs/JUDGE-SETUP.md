@@ -1,4 +1,4 @@
-# SpecTally — Judge Installation, Configuration & Testing Guide
+# SpecTally: Judge Installation, Configuration & Testing Guide
 
 SpecTally is a 100% **Runs on Atlassian** Forge app (zero external servers, zero API keys, zero egress). It works out of the box on **any real Confluence PRD + Jira Epic**, and also includes an optional **Empty-Site Demo** seeder for blank test sites.
 
@@ -8,7 +8,7 @@ SpecTally is a 100% **Runs on Atlassian** Forge app (zero external servers, zero
 
 1. Open the SpecTally Sharing Link (installs across **Confluence, Jira, and Ecosystem / Rovo + MCP**):
    > **Install Sharing Link:** `https://developer.atlassian.com/console/install/7d743064-0628-40e9-a742-6460a1a40498?signature=AYABeJrm5PHWunz7PACWRsKpD9IAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBLTg%2F8J%2B8rX%2BzgRiSqgFNiAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDI1lpHXTz%2BI1OY7lAQIBEIA7NW23%2BCuAe6bYc2UOFonJmp8l4AbSnduR7z%2B6CcVI6z%2Ffz2TDaqcte71XnKlr068pnWnBcU0WY%2FWuDewAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgG7emDe7Ij0eOtDNCm%2BxvzkAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMkDl9I0Sq%2BiUNuH1KAgEQgDtLajZI0z2hFtNskedd8sXxTqZZCgRE040atRUExtul9ax%2Bf%2FcitTo6VUPQDzE1SUI%2B1hdSu3ck23l3fwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAenKu10Tvp290d474KouICIAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxfVj%2FeCJ4jpjVNryICARCAO1ur5gtRLVLtodqPWzfpTXWz0weknDgiIJ1rZGOT0pdZW3V1OJTeSprQSZliYxWWRlL%2BwlxuE3pGorWZAgAAAAAMAAAQAAAAAAAAAAAAAAAAAJPSMSoIoFyn7%2BDssFkV1tH%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADI6i0RgMiQ5QITRQovukCzsforCP2e94uysHGs5v74ND0PTrPyHS4LczJRD1K9qs6SGU5lj7%2BhUrI%2FuFqKbua5ZvAw%3D&product=confluence&product=jira&product=ecosystem`
-   > *(Production **SpecTally v2.2.0** — generated in Atlassian Developer Console → SpecTally → Distribution)*
+   > *(Production **SpecTally v2.2.0**, generated in Atlassian Developer Console → SpecTally → Distribution)*
 2. Choose your Atlassian Cloud site (with **Confluence** and **Jira** enabled) and approve the requested scopes:
    - `storage:app`
    - `read:page:confluence`, `write:page:confluence`, `read:space:confluence`, `search:confluence`, `write:comment:confluence`
@@ -42,7 +42,7 @@ Because Forge `rovo:mcp` is disabled by default per site, a site admin must enab
 ### Jira Issue Panel (Bi-Directional)
 1. Open the linked Jira Epic or any child Story/Task in Jira.
 2. Under the issue title, click the **Apps** (hex/grid) menu and select **`SpecTally`**.
-3. SpecTally reverse-discovers the linked Confluence PRD (via remote links, descriptions, or Confluence CQL mentions — or paste a Confluence URL/ID/Title).
+3. SpecTally reverse-discovers the linked Confluence PRD (via remote links, descriptions, or Confluence CQL mentions, or you can paste a Confluence URL/ID/Title).
 4. On a child issue, inspect the **"This Issue vs Confluence Spec"** card at the top along with the stacked Coverage Matrix, Drift Items, and Pending Redlines.
 
 ### Rovo Agent (`SpecTally Reconciler`)

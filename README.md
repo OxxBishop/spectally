@@ -1,6 +1,6 @@
 # SpecTally
 
-**Deterministic PRD-to-Jira Requirements Traceability & Safe MCP Reconciliation — 100% Runs on Atlassian**
+**Deterministic PRD-to-Jira Requirements Traceability & Safe MCP Reconciliation (100% Runs on Atlassian)**
 
 > Built for **Codegeist 2026** (**Apps for Software Teams** + **Best App with Atlassian MCP**).
 
@@ -27,7 +27,7 @@ SpecTally requires **zero manual ticket binding**. Open any real Confluence PRD 
 ## Architecture & Safety Model
 
 - **Zero-LLM Deterministic Core (`src/core/`):** Parses Confluence ADF JSON, Storage XHTML, and Markdown into stable anchored requirement IDs (`FR-1`, `REQ-99`, `REQ-XXXXXX`), auto-discovers linked Jira Epics (`src/atlassian/discovery.js`), separates verified links from weak lexical suggestions, and catches numeric/unit comment contradictions deterministically.
-- **100% Runs on Atlassian:** Built on Atlassian Forge (`nodejs22.x`) using Confluence REST API v2, Jira REST API v3, and Forge KVS (`@forge/kvs`) via `api.asUser()` — zero external servers, zero external LLM calls, zero external egress.
+- **100% Runs on Atlassian:** Built on Atlassian Forge (`nodejs22.x`) using Confluence REST API v2, Jira REST API v3, and Forge KVS (`@forge/kvs`) via `api.asUser()`, with zero external servers, zero external LLM calls, and zero external egress.
 - **Two-Step Preview-Before-Write & Version Locking:** Every write tool (`suggest-confluence-redline`, `create-missing-jira-ticket`, `seed-demo-scenario`) enforces a preview step bound to a single-use, TTL-limited, SHA-256-hashed `draftId` + `confirmNonce` in Forge KVS, paired with human confirmation gates. Applying a redline verifies the Confluence page version (`version.number + 1`), inserts a cited callout under the requirement's own section, and skips SpecTally callouts on subsequent scans.
 
 ### MCP Tools (`rovo:mcp`)
