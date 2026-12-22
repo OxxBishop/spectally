@@ -760,7 +760,9 @@ const App = () => {
                 ) : (
                   <SectionMessage appearance="warning" title="Confirm Demo Seeding">
                     <Stack space="space.100">
-                      <Text>{seedPreview.confirmationPrompt}</Text>
+                      <Text>
+                        Will seed 1 sample Confluence PRD in space {seedPreview.spaceName ?? seedPreview.spaceId} and 1 Jira Epic + 5 drifted issues in project {seedPreview.projectKey}.
+                      </Text>
                       <Inline space="space.100">
                         <Button
                           appearance="primary"

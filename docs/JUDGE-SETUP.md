@@ -13,7 +13,7 @@ SpecTally is a 100% **Runs on Atlassian** Forge app (zero external servers, zero
    - `storage:app`
    - `read:page:confluence`, `write:page:confluence`, `read:space:confluence`, `search:confluence`, `write:comment:confluence`
    - `read:jira-work`, `write:jira-work`
-3. Complete the install prompt for **Confluence, Jira, and Ecosystem (Rovo/MCP)** on your test site.
+3. Complete the install prompt for **Confluence, Jira, and Ecosystem (Rovo/MCP)** on your test site. If the install shows **"Installation failed"** for one product, click **Install** again (retry succeeds).
 
 ---
 
@@ -57,7 +57,7 @@ Because Forge `rovo:mcp` is disabled by default per site, a site admin must enab
 
 ## 4. Test Option B: Empty Test Site (15-Second Demo Seeder)
 
-If your evaluation site has no Confluence PRDs or Jira Epics yet:
+If your evaluation site has no Confluence PRDs or Jira Epics yet (note: a fresh site has no Confluence space, so create one via **Spaces > Create space** and create any page first):
 
 1. Open any Confluence page on your site and click **`SpecTally`** in the byline.
 2. Switch to the **Empty-Site Demo** tab.
